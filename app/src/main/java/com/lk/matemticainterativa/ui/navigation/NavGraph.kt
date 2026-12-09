@@ -30,6 +30,7 @@ fun AppNav(){
             val username = backStackEntry.arguments?.getString("username") ?: "Usuário não encontrado"
             MainScreen(username = username, navController = navController)
         }
+        composable("menu") { /*fazer - criar composable*/ }
 
         //Triangle Activities:
         composable("triangles/"){

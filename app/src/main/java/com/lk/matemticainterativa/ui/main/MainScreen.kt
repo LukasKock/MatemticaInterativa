@@ -15,6 +15,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import com.lk.matemticainterativa.ui.login.LoginScreen
 import com.lk.matemticainterativa.ui.menu.MenuScreen
 
 
@@ -40,7 +41,8 @@ fun MainScreen(username: String,
         Column(Modifier.padding(innerPadding)
             .padding(16.dp)
             .fillMaxSize()) {
-            MenuScreen(navController)
+            //MenuScreen(navController)
+            LoginScreen(navController)
         }
     }
 }

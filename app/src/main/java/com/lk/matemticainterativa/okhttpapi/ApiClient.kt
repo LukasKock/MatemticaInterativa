@@ -23,8 +23,8 @@ object ApiClient {
         .writeTimeout(timeOut.toLong(), TimeUnit.SECONDS)
         .build() //for testing - bigger Timeout
 
-    //    private const val BASE_URL = "http://172.31.59.52:3000" //rede prefeitura
-    private const val BASE_URL = "http://192.168.0.78:3000" //casa
+        private const val BASE_URL = "http://172.31.44.95:3000" //rede prefeitura
+    //private const val BASE_URL = "http://192.168.0.78:3000" //casa
 //    private const val BASE_URL = "http://10.173.218.74:3000" //android USB anchor
 
     suspend fun getUsers(): List<User> = withContext(Dispatchers.IO) {
