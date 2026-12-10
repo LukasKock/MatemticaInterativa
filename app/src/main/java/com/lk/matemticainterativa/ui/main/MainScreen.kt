@@ -10,12 +10,17 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
+import com.lk.matemticainterativa.ui.login.AuthState
 import com.lk.matemticainterativa.ui.login.LoginScreen
+import com.lk.matemticainterativa.ui.login.LoginViewModel
 import com.lk.matemticainterativa.ui.menu.MenuScreen
 
 
@@ -28,6 +33,8 @@ fun MainScreen(username: String,
     val contentColor = if (isDark) MaterialTheme.colorScheme.onSurfaceVariant else
         MaterialTheme.colorScheme.background
 
+    val viewModel: LoginViewModel = viewModel()
+    val authState by viewModel.authState.collectAsState()
 
     Scaffold(
         containerColor = contentColor,
@@ -41,8 +48,10 @@ fun MainScreen(username: String,
         Column(Modifier.padding(innerPadding)
             .padding(16.dp)
             .fillMaxSize()) {
-            //MenuScreen(navController)
-            LoginScreen(navController)
+            when(authState){
+                is AuthState.Success -> MenuScreen(navController)
+                else -> LoginScreen(navController)
+            }
         }
     }
 }

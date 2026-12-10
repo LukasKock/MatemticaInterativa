@@ -29,7 +29,10 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
         application,
         AppDatabase::class.java,
         "app_database"
-    ).build()
+    )
+//        .fallbackToDestructiveMigration(true) if you need to delete the tables.
+        //also you have to upgrade the AppDatabase version=(+1)
+        .build()
 
     private val _authState = MutableStateFlow<AuthState>(AuthState.Idle)
     val authState: StateFlow<AuthState> = _authState
@@ -51,21 +54,21 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
             _authState.value = AuthState.Loading
 
             val id = UUID.randomUUID()
+            val user = User(
+                id = id,
+                username = username,
+                email = email
+            )
             // 2. Save locally in Room (with hashed password)
             withContext(Dispatchers.IO) {
-                db.userDao().insertUser(
-                    User(
-                        id = id,
-                        username = username,
-                        email = email,
-                        password = ApiClient.hashPassword(password)
-                    )
-                )
+                db.userDao().insertUser(user = user)
             }
 
             // 1. Send to remote MariaDB via OkHttp
             val remoteSuccess = withContext(Dispatchers.IO) {
-                ApiClient.createUser(id = id, username = username, email = email, password = password)
+                ApiClient.createUser(
+                    user = user,
+                    password = password)
             }
 
             if (!remoteSuccess) {
@@ -79,7 +82,7 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    // LOGIN — checks local Room DB and in server
+
     fun login(username: String, email: String, password: String) {
         if (username.isBlank() || password.isBlank() || email.isBlank()) {
             _authState.value = AuthState.Error("Preencha todos os campos")
@@ -102,15 +105,9 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
                     -- create an AuthState.Error here and delete the offline login --
                      */ }
                 }
+            } else{
+                _authState.value = AuthState.Error("Sem conexão de rede disponível")
             }
-
-            // Offline fallback — local Room DB with SHA-256 hash
-            val hashedPassword = ApiClient.hashPassword(password)
-            val user = withContext(Dispatchers.IO) {
-                db.userDao().login(username, hashedPassword)
-            }
-            _authState.value = if (user != null) AuthState.Success
-            else AuthState.Error("Usuário ou senha inválidos")
         }
     }
 

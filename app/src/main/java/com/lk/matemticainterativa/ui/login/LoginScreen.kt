@@ -70,7 +70,7 @@ fun LoginScreen(navController: NavController) {
         // React to state
         when (authState) {
             is AuthState.Loading -> CircularProgressIndicator()
-            is AuthState.Success -> { navController.navigate("main/$username") }
+            is AuthState.Success -> { navController.navigate("menu") }
             is AuthState.Error   -> Text((authState as AuthState.Error).message)
             else -> {}
         }

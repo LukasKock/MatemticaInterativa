@@ -18,6 +18,7 @@ import com.lk.matemticainterativa.ui.main.MainScreen
 import com.lk.matemticainterativa.ui.menu.submenus.TrianglesSubMenuScreen
 import com.lk.matemticainterativa.ui.menu.submenus.VectorsSubMenuScreen
 import androidx.compose.ui.text.withStyle
+import com.lk.matemticainterativa.ui.menu.MenuScreen
 
 @Composable
 fun AppNav(){
@@ -30,7 +31,7 @@ fun AppNav(){
             val username = backStackEntry.arguments?.getString("username") ?: "Usuário não encontrado"
             MainScreen(username = username, navController = navController)
         }
-        composable("menu") { /*fazer - criar composable*/ }
+        composable("menu") { MenuScreen(navController) }
 
         //Triangle Activities:
         composable("triangles/"){

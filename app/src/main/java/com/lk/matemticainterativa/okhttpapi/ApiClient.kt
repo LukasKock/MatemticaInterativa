@@ -23,8 +23,8 @@ object ApiClient {
         .writeTimeout(timeOut.toLong(), TimeUnit.SECONDS)
         .build() //for testing - bigger Timeout
 
-        private const val BASE_URL = "http://172.31.44.95:3000" //rede prefeitura
-    //private const val BASE_URL = "http://192.168.0.78:3000" //casa
+    //    private const val BASE_URL = "http://172.31.44.95:3000" //rede prefeitura
+    private const val BASE_URL = "http://192.168.0.78:3000" //casa
 //    private const val BASE_URL = "http://10.173.218.74:3000" //android USB anchor
 
     suspend fun getUsers(): List<User> = withContext(Dispatchers.IO) {
@@ -43,18 +43,13 @@ object ApiClient {
         return bytes.joinToString("") { "%02x".format(it) }
     }
 
-    fun createUser(
-        id: UUID,
-        username: String,
-        email: String,
-        password: String  // plain text — will be hashed here
-    ): Boolean {
+    fun createUser(user: User, password: String): Boolean {
         return try {
             val json = Gson().toJson(
                 mapOf(
-                    "id" to id.toString(),
-                    "username" to username,
-                    "email" to email,
+                    "id" to user.id.toString(),
+                    "username" to user.username,
+                    "email" to user.email,
                     "password" to password
                 )
             )
