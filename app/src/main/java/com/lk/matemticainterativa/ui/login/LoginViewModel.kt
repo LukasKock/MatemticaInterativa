@@ -7,6 +7,8 @@ import android.net.NetworkCapabilities
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.room.Room
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import com.lk.matemticainterativa.data.local.AppDatabase
 import com.lk.matemticainterativa.data.local.User
 import com.lk.matemticainterativa.okhttpapi.ApiClient
@@ -25,12 +27,36 @@ sealed class AuthState {
 }
 class LoginViewModel(application: Application) : AndroidViewModel(application) {
 
+    val migration = object : Migration(2, 3) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+
+            db.execSQL("""
+            CREATE TABLE IF NOT EXISTS user_answers (
+                id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                userId BLOB NOT NULL,
+                questionId INTEGER NOT NULL,
+                isCorrect INTEGER NOT NULL,
+                answeredAt INTEGER NOT NULL,
+                FOREIGN KEY(userId)
+                    REFERENCES users(id)
+                    ON UPDATE NO ACTION
+                    ON DELETE CASCADE
+            )
+        """)
+
+            db.execSQL("""
+            CREATE INDEX index_user_answers_userId
+            ON user_answers(userId)
+        """)
+        }
+    }
     private val db = Room.databaseBuilder(
         application,
         AppDatabase::class.java,
         "app_database"
     )
-//        .fallbackToDestructiveMigration(true) if you need to delete the tables.
+        .addMigrations(migration)
+//        .fallbackToDestructiveMigration(true) // if you need to delete the tables.
         //also you have to upgrade the AppDatabase version=(+1)
         .build()
 
