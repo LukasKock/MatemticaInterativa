@@ -77,7 +77,7 @@ object ApiClient {
                 .build()
 
             client.newCall(request).execute().use { response ->
-                val responseBody = response.body?.string()
+                val responseBody = response.body?.string() //DON'T CONFUSE .string() with .toString()!!
                 val gson = Gson()
                 val test = gson.fromJson(responseBody, User::class.java)
                 when {
