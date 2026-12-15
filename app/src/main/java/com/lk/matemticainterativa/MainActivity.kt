@@ -5,6 +5,10 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.lk.matemticainterativa.ui.auth.AuthViewModel
+import com.lk.matemticainterativa.ui.auth.AuthViewModelFactory
 import com.lk.matemticainterativa.ui.navigation.AppNav
 
 class MainActivity : ComponentActivity() {
@@ -16,8 +20,15 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
+            val application = LocalContext.current.applicationContext as MatematicaApplication
+            val authViewModel: AuthViewModel = viewModel(
+                factory = AuthViewModelFactory(
+                    application.userRespository,
+                    application.networkMonitor
+                )
+            )
             MaterialTheme {
-                AppNav()
+                AppNav(authViewModel)
             }
         }
     }

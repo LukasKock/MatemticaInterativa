@@ -28,13 +28,14 @@ import com.lk.matemticainterativa.ui.auth.AuthState
 import com.lk.matemticainterativa.ui.auth.AuthViewModel
 
 @Composable
-fun LoginScreen(navController: NavController) {
+fun LoginScreen(authViewModel: AuthViewModel,
+                navController: NavController) {
     var username by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("")}
     var email by remember { mutableStateOf("")}
 
-    val viewModel: AuthViewModel = viewModel()
-    val authState by viewModel.authState.collectAsState()
+
+    val authState by authViewModel.authState.collectAsState()
 
     val scrollState = rememberScrollState()
     val configuration = LocalConfiguration.current
@@ -56,7 +57,7 @@ fun LoginScreen(navController: NavController) {
         Spacer(Modifier.height(6.dp))
 
         Button(onClick = {
-            viewModel.login(username, email, password)
+            authViewModel.login(username, email, password)
         }) {
             Text("Fazer Login")
         }
@@ -64,7 +65,7 @@ fun LoginScreen(navController: NavController) {
         Spacer(Modifier.height(8.dp))
 
         Button(onClick = {
-            viewModel.register(username, email, password)
+            authViewModel.register(username, email, password)
         }) {
             Text("Cadastrar")
         }

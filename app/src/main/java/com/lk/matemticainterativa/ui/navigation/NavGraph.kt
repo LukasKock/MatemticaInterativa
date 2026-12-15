@@ -1,6 +1,8 @@
 package com.lk.matemticainterativa.ui.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.SpanStyle
@@ -18,18 +20,21 @@ import com.lk.matemticainterativa.ui.main.MainScreen
 import com.lk.matemticainterativa.ui.menu.submenus.TrianglesSubMenuScreen
 import com.lk.matemticainterativa.ui.menu.submenus.VectorsSubMenuScreen
 import androidx.compose.ui.text.withStyle
+import com.lk.matemticainterativa.ui.auth.AuthViewModel
 import com.lk.matemticainterativa.ui.menu.MenuScreen
 
 @Composable
-fun AppNav(){
+fun AppNav(authViewModel: AuthViewModel){
+
+    val authState by authViewModel.authState.collectAsState()
+
     val navController = rememberNavController()
     NavHost(navController, startDestination = "main/"){
         var triangleActivityNumber = 1
         var vectorActivityNumber = 1
-        composable("login") { LoginScreen(navController)}
-        composable("main/{username}"){ backStackEntry ->
-            val username = backStackEntry.arguments?.getString("username") ?: "Usuário não encontrado"
-            MainScreen(username = username, navController = navController)
+        composable("login") { LoginScreen(authViewModel, navController)}
+        composable("main/{username}"){
+            MainScreen(authViewModel = authViewModel, navController = navController)
         }
         composable("menu") { MenuScreen(navController) }
 

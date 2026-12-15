@@ -65,7 +65,7 @@ object ApiClient {
         }
     }
     /** Returns true if server authenticated the user, null if unreachable. */
-    fun loginUser(username: String, email: String, password: String): Boolean? {
+    fun loginUser(username: String, email: String, password: String): Result<User> {
         return try {
             val json = Gson().toJson(
                 mapOf("username" to username, "email" to email, "password" to password)
@@ -78,16 +78,18 @@ object ApiClient {
 
             client.newCall(request).execute().use { response ->
                 val responseBody = response.body?.string() //DON'T CONFUSE .string() with .toString()!!
-                val gson = Gson()
-                val test = gson.fromJson(responseBody, User::class.java)
-                when {
-                    response.isSuccessful -> true
-                    response.code == 401 -> false
-                    else -> null // server error — treat as unreachable
+                if(response.isSuccessful && responseBody != null){
+                    val user = Gson().fromJson(responseBody, User::class.java)
+                    Result.success(user)
+                }
+                else {
+                    Result.failure(
+                        Exception("Não foi possível realizar o login: HTTP: ${response.code}")
+                    )
                 }
             }
         } catch (e: Exception) {
-            null // network unreachable
+            Result.failure(e)
         }
     }
 }

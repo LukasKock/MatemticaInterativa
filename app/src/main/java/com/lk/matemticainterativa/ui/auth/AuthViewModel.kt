@@ -5,12 +5,16 @@ import android.content.Context
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.room.Room
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.lk.matemticainterativa.data.local.AppDatabase
+import com.lk.matemticainterativa.data.local.DatabaseProvider
 import com.lk.matemticainterativa.data.local.User
+import com.lk.matemticainterativa.data.network.NetworkMonitor
+import com.lk.matemticainterativa.data.repository.UserRepository
 import com.lk.matemticainterativa.okhttpapi.ApiClient
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -19,40 +23,12 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.UUID
 
-class AuthViewModel(application: Application) : AndroidViewModel(application) {
+class AuthViewModel(
+    private val userRepository: UserRepository,
+    private val networkMonitor: NetworkMonitor
+) : ViewModel() {
 
-    val migration = object : Migration(2, 3) {
-        override fun migrate(db: SupportSQLiteDatabase) {
 
-            db.execSQL("""
-            CREATE TABLE IF NOT EXISTS user_answers (
-                id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
-                userId BLOB NOT NULL,
-                questionId INTEGER NOT NULL,
-                isCorrect INTEGER NOT NULL,
-                answeredAt INTEGER NOT NULL,
-                FOREIGN KEY(userId)
-                    REFERENCES users(id)
-                    ON UPDATE NO ACTION
-                    ON DELETE CASCADE
-            )
-        """)
-
-            db.execSQL("""
-            CREATE INDEX index_user_answers_userId
-            ON user_answers(userId)
-        """)
-        }
-    }
-    private val db = Room.databaseBuilder(
-        application,
-        AppDatabase::class.java,
-        "app_database"
-    )
-        .addMigrations(migration)
-//        .fallbackToDestructiveMigration(true) // if you need to delete the tables.
-        //also you have to upgrade the AppDatabase version=(+1)
-        .build()
 
     private val _authState = MutableStateFlow<AuthState>(AuthState.Idle)
     val authState: StateFlow<AuthState> = _authState
@@ -80,9 +56,7 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
                 email = email
             )
             // 2. Save locally in Room (with hashed password)
-            withContext(Dispatchers.IO) {
-                db.userDao().insertUser(user = user)
-            }
+            userRepository.insert(user)
 
             // 1. Send to remote MariaDB via OkHttp
             val remoteSuccess = withContext(Dispatchers.IO) {
@@ -98,7 +72,7 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
 
 
 
-            _authState.value = AuthState.Success
+            _authState.value = AuthState.Success(user)
         }
     }
 
@@ -118,13 +92,11 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
                     ApiClient.loginUser(username, email, password)
                 }
 
-                when (serverResult) {
-                    true -> { _authState.value = AuthState.Success; return@launch }
-                    false -> { _authState.value = AuthState.Error("Usuário ou senha inválidos"); return@launch }
-                    null -> { _authState.value = AuthState.Error("Não foi possível se conectar com a base de dados")
-                        /* server unreachable, fall through to local:
-                    -- create an AuthState.Error here and delete the offline login --
-                     */ }
+                serverResult.onSuccess { user ->
+                    _authState.value = AuthState.Success(user)
+                }
+                serverResult.onFailure { error ->
+                    _authState.value = AuthState.Error("Usuário ou senha inválidos")
                 }
             } else{
                 _authState.value = AuthState.Error("Sem conexão de rede disponível")
@@ -133,11 +105,7 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     private fun isOnline(): Boolean {
-        val cm = getApplication<Application>()
-            .getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
-        val network = cm.activeNetwork ?: return false
-        val caps = cm.getNetworkCapabilities(network) ?: return false
-        return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+        return networkMonitor.isOnline()
     }
 
     fun resetState() {

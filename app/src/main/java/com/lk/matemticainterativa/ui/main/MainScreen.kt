@@ -21,7 +21,7 @@ import com.lk.matemticainterativa.ui.menu.MenuScreen
 
 
 @Composable
-fun MainScreen(username: String,
+fun MainScreen(authViewModel: AuthViewModel,
                navController: NavController
 ) {
     val isDark = isSystemInDarkTheme()
@@ -29,8 +29,7 @@ fun MainScreen(username: String,
     val contentColor = if (isDark) MaterialTheme.colorScheme.onSurfaceVariant else
         MaterialTheme.colorScheme.background
 
-    val viewModel: AuthViewModel = viewModel()
-    val authState by viewModel.authState.collectAsState()
+    val authState by authViewModel.authState.collectAsState()
 
     Scaffold(
         containerColor = contentColor,
@@ -46,7 +45,7 @@ fun MainScreen(username: String,
             .fillMaxSize()) {
             when(authState){
                 is AuthState.Success -> MenuScreen(navController)
-                else -> LoginScreen(navController)
+                else -> LoginScreen(authViewModel, navController)
             }
         }
     }
