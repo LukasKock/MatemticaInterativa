@@ -1,8 +1,6 @@
 package com.lk.matemticainterativa.ui.main
 
 
-import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -13,14 +11,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
-import com.lk.matemticainterativa.ui.login.AuthState
+import com.lk.matemticainterativa.ui.auth.AuthState
 import com.lk.matemticainterativa.ui.login.LoginScreen
-import com.lk.matemticainterativa.ui.login.LoginViewModel
+import com.lk.matemticainterativa.ui.auth.AuthViewModel
 import com.lk.matemticainterativa.ui.menu.MenuScreen
 
 
@@ -33,7 +29,7 @@ fun MainScreen(username: String,
     val contentColor = if (isDark) MaterialTheme.colorScheme.onSurfaceVariant else
         MaterialTheme.colorScheme.background
 
-    val viewModel: LoginViewModel = viewModel()
+    val viewModel: AuthViewModel = viewModel()
     val authState by viewModel.authState.collectAsState()
 
     Scaffold(

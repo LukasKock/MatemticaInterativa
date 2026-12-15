@@ -1,4 +1,4 @@
-package com.lk.matemticainterativa.ui.login
+package com.lk.matemticainterativa.ui.auth
 
 import android.app.Application
 import android.content.Context
@@ -19,13 +19,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.UUID
 
-sealed class AuthState {
-    object Idle : AuthState()
-    object Loading : AuthState()
-    object Success : AuthState()
-    data class Error(val message: String) : AuthState()
-}
-class LoginViewModel(application: Application) : AndroidViewModel(application) {
+class AuthViewModel(application: Application) : AndroidViewModel(application) {
 
     val migration = object : Migration(2, 3) {
         override fun migrate(db: SupportSQLiteDatabase) {

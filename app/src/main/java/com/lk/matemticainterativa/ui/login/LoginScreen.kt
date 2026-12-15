@@ -24,6 +24,8 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
+import com.lk.matemticainterativa.ui.auth.AuthState
+import com.lk.matemticainterativa.ui.auth.AuthViewModel
 
 @Composable
 fun LoginScreen(navController: NavController) {
@@ -31,7 +33,7 @@ fun LoginScreen(navController: NavController) {
     var password by remember { mutableStateOf("")}
     var email by remember { mutableStateOf("")}
 
-    val viewModel: LoginViewModel = viewModel()
+    val viewModel: AuthViewModel = viewModel()
     val authState by viewModel.authState.collectAsState()
 
     val scrollState = rememberScrollState()
