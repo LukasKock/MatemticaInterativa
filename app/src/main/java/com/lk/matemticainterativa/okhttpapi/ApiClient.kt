@@ -16,7 +16,7 @@ import java.util.concurrent.TimeUnit
 
 object ApiClient {
 //    private val client = OkHttpClient()
-    var timeOut: Int = 100 //testing -
+    var timeOut: Int = 100 //testing - 100.000ms
     private val client: OkHttpClient = OkHttpClient().newBuilder()
         .connectTimeout(timeOut.toLong(), TimeUnit.SECONDS)
         .readTimeout(timeOut.toLong(), TimeUnit.SECONDS)
@@ -84,12 +84,17 @@ object ApiClient {
                 }
                 else {
                     Result.failure(
-                        Exception("Não foi possível realizar o login: HTTP: ${response.code}")
+                        if(response.code == 401){
+                            Exception("Usuário ou senha inválidos")
+                        } else
+                        Exception("Não foi possível realizar o login: código de erro: ${response.code}")
                     )
                 }
             }
         } catch (e: Exception) {
-            Result.failure(e)
+            Result.failure(
+                Exception("Não foi possível se conectar")
+            )
         }
     }
 }

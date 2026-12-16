@@ -96,7 +96,7 @@ class AuthViewModel(
                     _authState.value = AuthState.Success(user)
                 }
                 serverResult.onFailure { error ->
-                    _authState.value = AuthState.Error("Usuário ou senha inválidos")
+                    _authState.value = AuthState.Error(error.message.toString())
                 }
             } else{
                 _authState.value = AuthState.Error("Sem conexão de rede disponível")
