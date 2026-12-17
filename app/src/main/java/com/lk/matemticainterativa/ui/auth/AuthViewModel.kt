@@ -58,20 +58,18 @@ class AuthViewModel(
             userRepository.insert(user)
 
             // 1. Send to remote MariaDB via OkHttp
-            val remoteSuccess = withContext(Dispatchers.IO) {
+            val serverResult = withContext(Dispatchers.IO) {
                 ApiClient.createUser(
                     user = user,
                     password = password)
             }
 
-            if (!remoteSuccess) {
-                _authState.value = AuthState.Error("Não foi possível se conectar com o servidor")
-                return@launch
+            serverResult.onSuccess { user ->
+                _authState.value = AuthState.Success(user)
             }
-
-
-
-            _authState.value = AuthState.Success(user)
+            serverResult.onFailure { error ->
+                _authState.value = AuthState.Error(error.message.toString())
+            }
         }
     }
 

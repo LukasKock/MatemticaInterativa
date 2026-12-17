@@ -35,7 +35,7 @@ object ApiClient {
         }
     }
 
-    fun createUser(user: User, password: String): Boolean {
+    fun createUser(user: User, password: String): Result<User> {
         return try {
             val json = Gson().toJson(
                 mapOf(
@@ -51,9 +51,22 @@ object ApiClient {
                 .post(body)
                 .build()
 
-            client.newCall(request).execute().use { it.isSuccessful }
+            client.newCall(request).execute().use {response ->
+                val responseBody = response.body?.string() //DON'T CONFUSE .string() with .toString()!!
+                if(response.isSuccessful && responseBody != null){
+                    val user = Gson().fromJson(responseBody, User::class.java)
+                    Result.success(user)
+                }
+                else {
+                    Result.failure(
+                        Exception(response.message) //testar
+                    )
+                }
+            }
         } catch (e: Exception) {
-            false
+            Result.failure(
+                Exception(e.message) //testar
+            )
         }
     }
     fun loginUser(username: String, email: String, password: String): Result<User> {
