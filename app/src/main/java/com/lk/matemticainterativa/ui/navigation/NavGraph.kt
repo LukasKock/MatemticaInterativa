@@ -29,12 +29,11 @@ fun AppNav(authViewModel: AuthViewModel){
     val authState by authViewModel.authState.collectAsState()
 
     val navController = rememberNavController()
-    NavHost(navController, startDestination = "main/"){
+    NavHost(navController, startDestination = "main"){
         var triangleActivityNumber = 1
         var vectorActivityNumber = 1
         composable("login") { LoginScreen(authViewModel, navController)}
-        composable("main/{username}"){
-            MainScreen(authViewModel = authViewModel, navController = navController)
+        composable("main"){MainScreen(authViewModel = authViewModel, navController = navController)
         }
         composable("menu") { MenuScreen(navController) }
 

@@ -54,8 +54,7 @@ class AuthViewModel(
                 username = username,
                 email = email
             )
-            // 2. Save locally in Room (with hashed password)
-            userRepository.insert(user)
+
 
             // 1. Send to remote MariaDB via OkHttp
             val serverResult = withContext(Dispatchers.IO) {
@@ -66,6 +65,9 @@ class AuthViewModel(
 
             serverResult.onSuccess { user ->
                 _authState.value = AuthState.Success(user)
+
+                // 2. Save locally in Room (with hashed password)
+                userRepository.insert(user)
             }
             serverResult.onFailure { error ->
                 _authState.value = AuthState.Error(error.message.toString())

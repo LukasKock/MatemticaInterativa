@@ -36,7 +36,10 @@ fun MainScreen(authViewModel: AuthViewModel,
         topBar = {
             MainTopBar(
                 onSettingsClick = { navController.navigate("menu") },
-                onLogoutClick = { navController.navigate("login") }
+                onLogoutClick = {
+                    authViewModel.resetState()
+                    navController.navigate("main")
+                }
             )
         }
     ) { innerPadding ->

@@ -59,13 +59,16 @@ object ApiClient {
                 }
                 else {
                     Result.failure(
-                        Exception(response.message) //testar
+                        if(response.code == 409){
+                            Exception("Usuário ou email já registrado")
+                        } else
+                        Exception("Erro com o servidor")
                     )
                 }
             }
         } catch (e: Exception) {
             Result.failure(
-                Exception(e.message) //testar
+                Exception("Não foi possível se conectar com o servidor")
             )
         }
     }
