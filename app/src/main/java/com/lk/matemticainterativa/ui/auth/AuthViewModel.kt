@@ -35,7 +35,6 @@ class AuthViewModel(
 
 
 
-    // REGISTER — sends to remote API + saves locally
     fun register(username: String, email: String, password: String) {
         if (username.isBlank() || email.isBlank() || password.isBlank()) {
             _authState.value = AuthState.Error("Preencha todos os campos")
